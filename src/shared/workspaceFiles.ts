@@ -1,7 +1,5 @@
 import vscode from 'vscode';
 
-import { trackExecutionTime } from '../telemetry/tracking';
-
 import { COMMON_EXCLUDES } from './config';
 
 export async function findFilesInFolder(
@@ -10,13 +8,7 @@ export async function findFilesInFolder(
 ): Promise<vscode.Uri[]> {
   const relativePattern = new vscode.RelativePattern(folder, globPattern);
   // TODO make the exclude pattern dynamic
-  const files = await trackExecutionTime(
-    async () => vscode.workspace.findFiles(relativePattern, `{${COMMON_EXCLUDES}}`),
-    {
-      label: `Find Files in Folder: [${globPattern}]`,
-      category: 'Workspace',
-    },
-  );
+  const files = await vscode.workspace.findFiles(relativePattern, `{${COMMON_EXCLUDES}}`);
   return filterUniqueUris(files);
 }
 

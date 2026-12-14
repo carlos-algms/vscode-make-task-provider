@@ -33,11 +33,4 @@ export async function runFromCommandPicker(): Promise<void> {
   if (selectedTarget) {
     vscode.tasks.executeTask(selectedTarget);
   }
-
-  trackEvent({
-    action: 'Run Command',
-    category: 'CommandPicker',
-    label: 'runTarget',
-    value: selectedTarget?.name ?? 'userCancelled',
-  });
 }

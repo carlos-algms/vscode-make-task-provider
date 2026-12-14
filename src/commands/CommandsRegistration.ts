@@ -4,7 +4,7 @@ import { COMMANDS } from '../shared/config';
 import DisposeManager from '../shared/DisposeManager';
 import { createMakefileTask } from '../Tasks/createMakefileTask';
 import { invalidateTaskCaches } from '../Tasks/taskCaches';
-import { trackEvent } from '../telemetry/tracking';
+import { trackException } from '../telemetry/tracking';
 
 import { runFromCommandPicker } from './runFromCommandPicker';
 
@@ -28,28 +28,36 @@ export default class CommandsRegistration extends DisposeManager {
   }
 
   handleRunTarget = (): void => {
-    runFromCommandPicker();
+    runFromCommandPicker().catch((error) => {
+      trackException(error, {
+        action: 'Run Command',
+        category: 'Global',
+        label: 'runTarget',
+      });
+    });
   };
 
   handleRefresh = (): void => {
     invalidateTaskCaches();
     this.refreshEventEmitter.fire(null);
-
-    trackEvent({
-      action: 'Run Command',
-      category: 'Global',
-      label: 'Refresh',
-    });
   };
 
   handleExecuteTarget = (targetName: string, makefileUri: vscode.Uri) => {
-    const scope = vscode.workspace.getWorkspaceFolder(makefileUri);
-    if (!scope) {
-      return;
-    }
+    try {
+      const scope = vscode.workspace.getWorkspaceFolder(makefileUri);
+      if (!scope) {
+        return;
+      }
 
-    const task = createMakefileTask(targetName, scope, makefileUri);
-    task.group = vscode.TaskGroup.Rebuild;
-    vscode.tasks.executeTask(task);
+      const task = createMakefileTask(targetName, scope, makefileUri);
+      task.group = vscode.TaskGroup.Rebuild;
+      vscode.tasks.executeTask(task);
+    } catch (error) {
+      trackException(error, {
+        action: 'Run Command',
+        category: 'Global',
+        label: 'executeTarget',
+      });
+    }
   };
 }
