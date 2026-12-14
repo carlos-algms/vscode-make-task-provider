@@ -1,8 +1,11 @@
 import { runTests } from '@vscode/test-electron';
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
 async function main() {
+  let testRoot: string | undefined;
+
   try {
     // The folder containing the Extension Manifest package.json
     // Passed to `--extensionDevelopmentPath`
@@ -13,8 +16,11 @@ async function main() {
     const extensionTestsPath = path.resolve(__dirname, './suite/index');
 
     const [, , workspace] = process.argv;
-    const userDataDir = path.join(os.tmpdir(), 'vscode-make-task-provider');
-    const extensionsDir = path.join(os.tmpdir(), 'vscode-make-task-provider-ext');
+    // Keep the prefix short: VS Code IPC socket paths must stay under 103 chars on macOS.
+    // A unique root per run prevents concurrent runs from sharing a VS Code profile.
+    testRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vsc-'));
+    const userDataDir = path.join(testRoot, 'user-data');
+    const extensionsDir = path.join(testRoot, 'extensions');
 
     // Download VS Code, unzip it and run the integration test
     await runTests({
@@ -29,7 +35,11 @@ async function main() {
     });
   } catch (err) {
     console.error('Failed to run tests', (<Error>err).message);
-    process.exit(1);
+    process.exitCode = 1;
+  } finally {
+    if (testRoot) {
+      fs.rmSync(testRoot, { recursive: true, force: true });
+    }
   }
 }
 
