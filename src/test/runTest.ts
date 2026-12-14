@@ -1,4 +1,5 @@
 import { runTests } from '@vscode/test-electron';
+import os from 'os';
 import path from 'path';
 
 async function main() {
@@ -12,13 +13,19 @@ async function main() {
     const extensionTestsPath = path.resolve(__dirname, './suite/index');
 
     const [, , workspace] = process.argv;
+    const userDataDir = path.join(os.tmpdir(), 'vscode-make-task-provider');
+    const extensionsDir = path.join(os.tmpdir(), 'vscode-make-task-provider-ext');
 
     // Download VS Code, unzip it and run the integration test
     await runTests({
       version: 'insiders',
       extensionDevelopmentPath,
       extensionTestsPath,
-      launchArgs: [workspace],
+      launchArgs: [
+        `--user-data-dir=${userDataDir}`,
+        `--extensions-dir=${extensionsDir}`,
+        workspace,
+      ],
     });
   } catch (err) {
     console.error('Failed to run tests', (<Error>err).message);
