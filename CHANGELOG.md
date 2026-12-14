@@ -1,3 +1,10 @@
+## [2.5.2](https://github.com/carlos-algms/vscode-make-task-provider/compare/v2.5.1...v2.5.2) (2026-12-14)
+
+
+### Performance Improvements
+
+* **telemetry:** reduce Amplitude event volume ([#39](https://github.com/carlos-algms/vscode-make-task-provider/issues/39)) ([07c1d1a](https://github.com/carlos-algms/vscode-make-task-provider/commit/07c1d1ab05183fde2b2fb6515cd64eb93fdc7a8c))
+
 ## [2.5.1](https://github.com/carlos-algms/vscode-make-task-provider/compare/v2.5.0...v2.5.1) (2024-11-01)
 
 
