@@ -67,8 +67,11 @@ export function trackException(error: Error, attributes: StandardAttributes): vo
   getTracker().sendException(new AnalyticsException(error, attributes));
 }
 
+const SLOW_EXECUTION_THRESHOLD_MS = 500;
+const TIMING_SAMPLE_RATE = 0.01;
+
 /**
- * Awaits for a callback execution and track the execution duration
+ * Awaits for a callback execution and tracks slow or sampled execution durations
  * @returns the callback return value
  */
 export async function trackExecutionTime<T>(
@@ -79,12 +82,14 @@ export async function trackExecutionTime<T>(
   const result = await cb();
   const duration = Date.now() - start;
 
-  trackEvent({
-    action: 'Timing',
-    category,
-    label,
-    value: duration,
-  });
+  if (duration > SLOW_EXECUTION_THRESHOLD_MS || Math.random() < TIMING_SAMPLE_RATE) {
+    trackEvent({
+      action: 'Timing',
+      category,
+      label,
+      value: duration,
+    });
+  }
 
   return result;
 }

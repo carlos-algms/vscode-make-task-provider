@@ -77,8 +77,7 @@ async function buildTasksFromMakefile(
   trackEvent({
     action: 'Target names found',
     category: 'Tasks',
-    value: targetNames,
-    valueText: targetNames.toString(),
+    value: targetNames.length,
   });
 
   const tasks: MakefileTask[] = targetNames.map((name) =>

@@ -9,6 +9,7 @@ VS Code extension that discovers Makefile targets and exposes them as tasks and 
 - `npm run lint` - type-check and eslint
 - `make compile_prod` - production bundle
 - `make test` - headless test run
+- Run prettier on changed files once after all edits, before ending the turn. Do not run it after every edit.
 
 # Commits and pull requests
 
