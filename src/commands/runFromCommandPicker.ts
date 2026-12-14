@@ -31,6 +31,6 @@ export async function runFromCommandPicker(): Promise<void> {
   const selectedTarget = await showQuickPickForTasks(targets);
 
   if (selectedTarget) {
-    vscode.tasks.executeTask(selectedTarget);
+    await vscode.tasks.executeTask(selectedTarget);
   }
 }

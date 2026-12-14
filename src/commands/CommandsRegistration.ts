@@ -42,7 +42,7 @@ export default class CommandsRegistration extends DisposeManager {
     this.refreshEventEmitter.fire(null);
   };
 
-  handleExecuteTarget = (targetName: string, makefileUri: vscode.Uri) => {
+  handleExecuteTarget = async (targetName: string, makefileUri: vscode.Uri): Promise<void> => {
     try {
       const scope = vscode.workspace.getWorkspaceFolder(makefileUri);
       if (!scope) {
@@ -51,7 +51,7 @@ export default class CommandsRegistration extends DisposeManager {
 
       const task = createMakefileTask(targetName, scope, makefileUri);
       task.group = vscode.TaskGroup.Rebuild;
-      vscode.tasks.executeTask(task);
+      await vscode.tasks.executeTask(task);
     } catch (error) {
       trackException(error, {
         action: 'Run Command',
