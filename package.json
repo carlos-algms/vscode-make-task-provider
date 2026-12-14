@@ -189,12 +189,11 @@
     }
   },
   "scripts": {
-    "lint": "yarn type-check && eslint src",
+    "lint": "npm run type-check && eslint src",
     "watch": "nodemon --watch src -e ts --exec \"make compile\"",
     "test": "make test",
     "type-check": "tsc --noEmit -p ./"
   },
-  "dependencies": {},
   "devDependencies": {
     "@amplitude/node": "^1.10.2",
     "@sentry/browser": "^8.35.0",
@@ -208,7 +207,7 @@
     "@types/vscode": "~1.70.0",
     "@typescript-eslint/eslint-plugin": "^5.57.1",
     "@typescript-eslint/parser": "^5.57.1",
-    "@vscode/test-electron": "^2.4.0",
+    "@vscode/test-electron": "^3.1.0",
     "chai": "^4.3.7",
     "chai-as-promised": "^7.1.1",
     "esbuild": "^0.17.15",

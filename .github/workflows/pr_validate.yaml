@@ -19,7 +19,7 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup_workspace
 
-      - run: yarn lint
+      - run: npm run lint
       - run: make compile_prod
 
       - name: Run headless test

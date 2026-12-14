@@ -16,9 +16,9 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup_workspace
 
-      - run: yarn lint
+      - run: npm run lint
 
-      - run: yarn rimraf build/
+      - run: npx rimraf build/
 
       - run: make compile_prod
 

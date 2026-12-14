@@ -6,8 +6,8 @@ runs:
   steps:
     - uses: actions/setup-node@v4
       with:
-        node-version: 20
-        cache: yarn
+        node-version: 26
+        cache: npm
 
-    - run: yarn --frozen-lockfile
+    - run: npm ci
       shell: bash

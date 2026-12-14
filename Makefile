@@ -2,7 +2,7 @@
 
 #####
 # REMEMBER TO INSTALL VSCE GLOBALLY
-# yarn global add vsce
+# npm i -g vsce
 #####
 
 # Pack the extension into file that can be installed
