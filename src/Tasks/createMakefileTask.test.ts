@@ -60,18 +60,20 @@ describe('Create Makefile tasks', () => {
     const definition = {
       type: TYPE,
       targetName: 'build',
-      makeFileRelativePath: 'src core/Makefile',
+      makeFileRelativePath: "O'Brien/src core/Makefile",
       args: ['--warn-undefined-variables'],
     };
     const file = vscode.Uri.joinPath(workspace.uri, definition.makeFileRelativePath);
     const task = createMakefileTask(definition, workspace, file);
-    const execution = task.execution as vscode.ShellExecution;
+    const execution = task.execution as vscode.ProcessExecution;
 
     expect(task.definition).to.equal(definition);
+    expect(execution).to.be.instanceOf(vscode.ProcessExecution);
+    expect(execution.process).to.equal('make');
     expect(execution.options?.cwd).to.equal(path.dirname(file.fsPath));
     expect(execution.args).to.deep.equal([
       '-f',
-      { value: file.fsPath.split(path.sep).join('/'), quoting: vscode.ShellQuoting.Strong },
+      file.fsPath,
       '--warn-undefined-variables',
       'build',
     ]);
@@ -80,11 +82,8 @@ describe('Create Makefile tasks', () => {
   it('should distinguish an explicit workspace path from a bare filename', () => {
     const definition = { type: TYPE, targetName: 'build', makeFileRelativePath: './Makefile' };
     const task = createMakefileTask(definition, workspace, makefileUri);
-    const execution = task.execution as vscode.ShellExecution;
-    expect(execution.args[1]).to.deep.equal({
-      value: makefileUri.fsPath.split(path.sep).join('/'),
-      quoting: vscode.ShellQuoting.Strong,
-    });
+    const execution = task.execution as vscode.ProcessExecution;
+    expect(execution.args[1]).to.equal(makefileUri.fsPath);
   });
 
   it('should pass extra arguments when defined on settings', () => {
