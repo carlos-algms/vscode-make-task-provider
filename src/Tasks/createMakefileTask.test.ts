@@ -56,6 +56,36 @@ describe('Create Makefile tasks', () => {
     expect(task.definition).to.equal(fakeDefinition);
   });
 
+  it('should keep the selected Makefile when tasks.json overrides the working directory', () => {
+    const definition = {
+      type: TYPE,
+      targetName: 'build',
+      makeFileRelativePath: "O'Brien/src core/Makefile",
+      args: ['--warn-undefined-variables'],
+    };
+    const file = vscode.Uri.joinPath(workspace.uri, definition.makeFileRelativePath);
+    const task = createMakefileTask(definition, workspace, file);
+    const execution = task.execution as vscode.ProcessExecution;
+
+    expect(task.definition).to.equal(definition);
+    expect(execution).to.be.instanceOf(vscode.ProcessExecution);
+    expect(execution.process).to.equal('make');
+    expect(execution.options?.cwd).to.equal(path.dirname(file.fsPath));
+    expect(execution.args).to.deep.equal([
+      '-f',
+      file.fsPath,
+      '--warn-undefined-variables',
+      'build',
+    ]);
+  });
+
+  it('should distinguish an explicit workspace path from a bare filename', () => {
+    const definition = { type: TYPE, targetName: 'build', makeFileRelativePath: './Makefile' };
+    const task = createMakefileTask(definition, workspace, makefileUri);
+    const execution = task.execution as vscode.ProcessExecution;
+    expect(execution.args[1]).to.equal(makefileUri.fsPath);
+  });
+
   it('should pass extra arguments when defined on settings', () => {
     const extraArgsMock = ['--extra-arg', '-B'];
     const getConfigurationMocked = sinon.stub(vscode.workspace, 'getConfiguration');
