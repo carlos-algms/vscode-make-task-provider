@@ -43,7 +43,15 @@ export function createMakefileTask(
   const { targetName, makeFileRelativePath, args = [] } = definition;
 
   const cwd = path.dirname(makefileUri.fsPath);
-  const makefile = path.basename(makeFileRelativePath);
+  // VS Code can override cwd after the provider creates the task. Keep an
+  // explicit path anchored to the workspace, but let a bare filename follow cwd.
+  const makefile =
+    path.basename(makeFileRelativePath) === makeFileRelativePath
+      ? makeFileRelativePath
+      : {
+          value: makefileUri.fsPath.split(path.sep).join('/'),
+          quoting: vscode.ShellQuoting.Strong,
+        };
 
   const options: vscode.ShellExecutionOptions = { cwd };
   // TODO: check performance degradation here

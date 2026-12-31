@@ -72,6 +72,24 @@ On your project's `tasks.json`, set the following:
 If `make-task-provider.extraArguments` is set along with `args` in the tasks.json,
 **ALL** the extra arguments will be added to the `make` command.
 
+### Running Make from a different directory
+
+By default, Make runs in the directory containing the Makefile. To run it in a source directory instead, set `options.cwd` and give `makeFileRelativePath` a path relative to the workspace folder.
+
+```json
+{
+  "label": "Build the active file",
+  "type": "make",
+  "targetName": "${fileBasenameNoExtension}",
+  "makeFileRelativePath": "src_core/Makefile",
+  "options": {
+    "cwd": "${fileDirname}"
+  }
+}
+```
+
+With `src_core/1unitFile/Sample.java` open, Make runs in `src_core/1unitFile` and reads `src_core/Makefile` to build `Sample`. Use `./Makefile` to select the file at the workspace root. A bare `Makefile` still looks in the working directory.
+
 ---
 
 **PS:** This extension is **NOT** a re-implementation of `make`, so you must have `make` executables available on your system.
